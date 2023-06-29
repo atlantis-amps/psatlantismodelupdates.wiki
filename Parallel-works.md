@@ -1,4 +1,5 @@
-Based on https://github.com/NOAA-EDAB/neus-atlantis/wiki/Cloud-setup
+# Based on https://github.com/NOAA-EDAB/neus-atlantis/wiki/Cloud-setup
+## Create a snapshot
 
 * A snapshot results in a running container that is used to spin up your resource. By including code in the snapshot it saves you having to install software on the resource when it is up an running.
 
@@ -56,10 +57,34 @@ Add following code in Build script field
         sudo -n yum install rstudio-2022.07.2-576-x86_64.rpm -y;
         # new rstudio has issues with centos7
         #wget https://download1.rstudio.org/electron/centos7/x86_64/rstudio-2023.03.0-386-x86_64.rpm;
-        #sudo -n yum install rstudio-2023.03.0-386-x86_64.rpm -y;`
+        #sudo -n yum install rstudio-2023.03.0-386-x86_64.rpm -y;
 
-When creating or modifying a resource in the User bootstrap text field (found in the resource properties), add this code to specify the location to add Linux command line operations that will get executed after the cluster is booted up.
 
-#echo "Install R packages .... Moved to snapshot";
-        # Rprofile contains Rstudio start up  instructions to add path to spatial libraries
-        cp /contrib/.Rprofile /home/Andrew.Beet/.Rprofile
+## Create a resource
+Click on the Resource tab
+Click "+Add Resource"
+Give your Resource a name and select "Azure Slurm V2"
+
+Alternatively you can duplicate a resource already listed and then change the configurations (recommended)
+
+### User bootstrap
+`  # For gdal, geos and proj to work we prefix PKG_CONFIG_PATH and PATH 
+    # https://support.posit.co/hc/en-us/articles/10784536440855?_gl=1*2zieqw*_ga*MTkyNDQzNDM0LjE2NTU0ODMyMTk.*_ga_2C0WZ1JHG0*MTY4NTU1OTEwMi4zLjEuMTY4NTU1OTExNS4wLjAuMA..*_ga_8PLL5FXR9M*MTY4NTU1OTEwMi4zLjEuMTY4NTU1OTExNS4wLjAuMA..
+
+    temp_pkg_path<-Sys.getenv("PKG_CONFIG_PATH")
+    new_pkg_path<-"/usr/gdal34/lib/pkgconfig:/usr/geos311/lib64/pkgconfig:/usr/proj81/lib/pkgconfig"
+
+    if (is.na(temp_pkg_path) || temp_pkg_path != '') {
+      Sys.setenv(PKG_CONFIG_PATH=paste0(new_pkg_path,":",temp_pkg_path))
+    } else {
+      Sys.setenv(PKG_CONFIG_PATH=new_pkg_path)
+    }
+
+    temp_path<-Sys.getenv("PATH")
+    new_path<-"/usr/gdal34/bin:/usr/geos311/bin:/usr/proj81/bin"
+
+    if (is.na(temp_path) || temp_path != '') {
+      Sys.setenv(PATH=paste0(new_path,":",temp_path))
+    } else {
+      Sys.setenv(PATH=new_path)
+    }`
