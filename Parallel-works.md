@@ -161,12 +161,11 @@ to check job is running
 
 the output will look like this
 
-`  JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON) 
-                 2   compute   job.sh Hemnalin CF       6:34      1 hemnalinimorzarialuna-czatlantisnwfsc-00014-1-0001 
+`JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON) 
+                 2   compute   job.sh Hemnalin CF       6:34      1 hemnalinimorzarialuna-czatlantisnwfsc-00014-1-0001`
 
-PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST 
+` PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST 
 compute*     up   infinite      1   mix# hemnalinimorzarialuna-czatlantisnwfsc-00014-1-0001 
-compute*     up   infinite     99  idle~ hemnalinimorzarialuna-czatlantisnwfsc-00014-1-[0002-0100] 
-`
+compute*     up   infinite     99  idle~ hemnalinimorzarialuna-czatlantisnwfsc-00014-1-[0002-0100]`
 
 After job is done a slurm.out run would be created which is equivalent to what you would see in the console when doing a run
