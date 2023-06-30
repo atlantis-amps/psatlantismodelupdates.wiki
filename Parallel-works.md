@@ -88,3 +88,85 @@ Alternatively you can duplicate a resource already listed and then change the co
     } else {
       Sys.setenv(PATH=new_path)
     }`
+
+
+## Singularity
+
+Container option Singularity is the preferred option on Linux Centos7. This is also supported on NOAAs HPC and cloud-mounted volumes. Singularity has a recipe file from which an image is built. A singularity image has an .sif extension and can be stored and shared like any other file.
+
+Below are the contents of the Singularity recipe file. This will need to be built. Note:the path to the source code under the %files section. You will need to have the source code (version 6681) residing in this location if you want to build the image yourself Save the contents in a file called Singularity.
+Note the svn is a hidden folder
+
+`   Bootstrap: docker
+    From: ubuntu:18.04
+
+    %help
+      Atlantis v6681 model
+
+    %labels
+      Author hmorzarialuna@gmail.com, modified from Andrew Beet
+
+    %environment
+      TZ=America/New_York
+   
+    %files
+      /contrib/atlantisCode/trunk-6681/trunk-6681/trunk/atlantis /app/atlantis
+      /contrib/atlantisCode/trunk-6681/trunk-6681/trunk/.svn /app/.svn
+
+    %post
+      ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+      apt-get update && apt-get install -yq build-essential autoconf libnetcdf-dev libxml2-dev libproj-dev subversion valgrind dos2unix nano r-base
+      cd /app/atlantis
+      aclocal && autoheader && autoconf && automake -a && ./configure --enable-rassesslink && make && make install
+      mkdir /app/model
+  
+    %runscript
+      cd /app/model 
+      ./amps_cal.sh
+  
+    %startscript
+     cd /app/model
+     ./amps_cal.sh`
+
+Build Singularity
+
+`sudo singularity build atlantis6681.sif Singularity`
+
+## To run a SLURM job
+
+Run in the directory where Atlantis files are stored
+sudo chmod -R 775 *
+
+Save this as job.sh
+
+`#!/bin/bash
+    
+     sudo singularity run --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/$USER/atlantis_outputs:/app/model/output /contrib/atlantisCode/atlantis6681.sif 
+`
+ 
+singularity run vs exec is based on multiple runs
+
+`#!/bin/bash
+    
+     sudo singularity exec --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/atlantis_outputs:/app/model/output /contrib/atlantisCode/atlantis6681.sif /app/model/amps_cal.sh
+`
+can also be for more users
+` sudo singularity exec --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/$USER/atlantis_outputs:/app/model/output /contrib/atlantisCode/atlantis6681.sif /app/model/amps_cal.sh`
+
+`sbatch -N 1 job.sh`
+
+to check job is running
+`squeue
+ sinfo`
+
+the output will look like this
+
+`  JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON) 
+                 2   compute   job.sh Hemnalin CF       6:34      1 hemnalinimorzarialuna-czatlantisnwfsc-00014-1-0001 
+
+PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST 
+compute*     up   infinite      1   mix# hemnalinimorzarialuna-czatlantisnwfsc-00014-1-0001 
+compute*     up   infinite     99  idle~ hemnalinimorzarialuna-czatlantisnwfsc-00014-1-[0002-0100] 
+`
+
+After job is done a slurm.out run would be created which is equivalent to what you would see in the console when doing a run
