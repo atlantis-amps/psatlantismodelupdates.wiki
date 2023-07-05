@@ -58,7 +58,12 @@ Add following code in Build script field
         # new rstudio has issues with centos7
         #wget https://download1.rstudio.org/electron/centos7/x86_64/rstudio-2023.03.0-386-x86_64.rpm;
         #sudo -n yum install rstudio-2023.03.0-386-x86_64.rpm -y;
-
+        
+        #Add azcopy
+        wget -O azcopy_linux_amd64_10.18.1.tar https://aka.ms/downloadazcopy-v10-linux
+        tar -xzf azcopy_linux_amd64_10.18.1.tar
+        sudo cp ./azcopy_linux_amd64_*/azcopy /usr/bin/
+`
 
 ## Create a resource
 Click on the Resource tab
