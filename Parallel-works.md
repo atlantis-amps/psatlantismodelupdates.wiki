@@ -13,7 +13,7 @@
 
 Add following code in Build script field
 
-`       sudo yum -y install git;
+`sudo yum -y install git;
         sudo yum -y install netcdf-devel;
         sudo dnf -y install nco;
 
@@ -51,7 +51,6 @@ Add following code in Build script field
         sudo /usr/local/bin/Rscript -e "remotes::install_github('NOAA-EDAB/atlantisprocessing')";
         sudo /usr/local/bin/Rscript -e "remotes::install_github('NOAA-EDAB/atlantisdiagnostics')";
 
-
         # old Rstudio version
         wget https://download1.rstudio.org/desktop/centos7/x86_64/rstudio-2022.07.2-576-x86_64.rpm;
         sudo -n yum install rstudio-2022.07.2-576-x86_64.rpm -y;
@@ -62,8 +61,9 @@ Add following code in Build script field
         #Add azcopy
         wget -O azcopy_linux_amd64_10.18.1.tar https://aka.ms/downloadazcopy-v10-linux
         tar -xzf azcopy_linux_amd64_10.18.1.tar
-        sudo cp ./azcopy_linux_amd64_*/azcopy /usr/bin/
-`
+        sudo cp ./azcopy_linux_amd64_*/azcopy /usr/bin/`
+
+       
 
 ## Create a resource
 Click on the Resource tab
