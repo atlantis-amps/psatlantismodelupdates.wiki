@@ -74,26 +74,24 @@ Give your Resource a name and select "Azure Slurm V2"
 Alternatively you can duplicate a resource already listed and then change the configurations (recommended)
 
 ### User bootstrap
-`  # For gdal, geos and proj to work we prefix PKG_CONFIG_PATH and PATH 
-    # https://support.posit.co/hc/en-us/articles/10784536440855?_gl=1*2zieqw*_ga*MTkyNDQzNDM0LjE2NTU0ODMyMTk.*_ga_2C0WZ1JHG0*MTY4NTU1OTEwMi4zLjEuMTY4NTU1OTExNS4wLjAuMA..*_ga_8PLL5FXR9M*MTY4NTU1OTEwMi4zLjEuMTY4NTU1OTExNS4wLjAuMA..
+      `# For gdal, geos and proj to work we prefix PKG_CONFIG_PATH and PATH 
+       # https://support.posit.co/hc/en-us/articles/10784536440855? _gl=1*2zieqw*_ga*MTkyNDQzNDM0LjE2NTU0ODMyMTk.*_ga_2C0WZ1JHG0*MTY4NTU1OTEwMi4zLjEuMTY4NTU1OTExNS4wLjAuMA..*_ga_8PLL5FXR9M*MTY4NTU1OTEwMi4zLjEuMTY4NTU1OTExNS4wLjAuMA..
+       temp_pkg_path<-Sys.getenv("PKG_CONFIG_PATH")
+       new_pkg_path<-"/usr/gdal34/lib/pkgconfig:/usr/geos311/lib64/pkgconfig:/usr/proj81/lib/pkgconfig"
 
-    temp_pkg_path<-Sys.getenv("PKG_CONFIG_PATH")
-    new_pkg_path<-"/usr/gdal34/lib/pkgconfig:/usr/geos311/lib64/pkgconfig:/usr/proj81/lib/pkgconfig"
+       if (is.na(temp_pkg_path) || temp_pkg_path != '') {
+       Sys.setenv(PKG_CONFIG_PATH=paste0(new_pkg_path,":",temp_pkg_path))
+       } else {
+       Sys.setenv(PKG_CONFIG_PATH=new_pkg_path)
+       }
+       temp_path<-Sys.getenv("PATH")
+       new_path<-"/usr/gdal34/bin:/usr/geos311/bin:/usr/proj81/bin"
 
-    if (is.na(temp_pkg_path) || temp_pkg_path != '') {
-      Sys.setenv(PKG_CONFIG_PATH=paste0(new_pkg_path,":",temp_pkg_path))
-    } else {
-      Sys.setenv(PKG_CONFIG_PATH=new_pkg_path)
-    }
-
-    temp_path<-Sys.getenv("PATH")
-    new_path<-"/usr/gdal34/bin:/usr/geos311/bin:/usr/proj81/bin"
-
-    if (is.na(temp_path) || temp_path != '') {
-      Sys.setenv(PATH=paste0(new_path,":",temp_path))
-    } else {
-      Sys.setenv(PATH=new_path)
-    }`
+       if (is.na(temp_path) || temp_path != '') {
+       Sys.setenv(PATH=paste0(new_path,":",temp_path))
+       } else {
+       Sys.setenv(PATH=new_path)
+       }`
 
 
 ## Singularity
