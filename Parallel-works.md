@@ -1,5 +1,5 @@
-###  Based on https://github.com/NOAA-EDAB/neus-atlantis/wiki/Cloud-setup
-### Create a snapshot
+#  Based on https://github.com/NOAA-EDAB/neus-atlantis/wiki/Cloud-setup
+## Create a snapshot
 
 * A snapshot results in a running container that is used to spin up your resource. By including code in the snapshot it saves you having to install software on the resource when it is up an running.
 
@@ -74,6 +74,10 @@ Give your Resource a name and select "Azure Slurm V2"
 Alternatively you can duplicate a resource already listed and then change the configurations (recommended)
 
 ### User bootstrap
+
+This will copy a startup Rprofile script (this allows R to use underlying spatial linux libraries, proj, geos, gdal from RStduio) from \contrib (permanent storage location) to your user profile. You can also copy any other content you like.
+You will need to create the .Rprofile file and save it into your \contrib folder
+
       `# For gdal, geos and proj to work we prefix PKG_CONFIG_PATH and PATH 
        # https://support.posit.co/hc/en-us/articles/10784536440855? _gl=1*2zieqw*_ga*MTkyNDQzNDM0LjE2NTU0ODMyMTk.*_ga_2C0WZ1JHG0*MTY4NTU1OTEwMi4zLjEuMTY4NTU1OTExNS4wLjAuMA..*_ga_8PLL5FXR9M*MTY4NTU1OTEwMi4zLjEuMTY4NTU1OTExNS4wLjAuMA..
        temp_pkg_path<-Sys.getenv("PKG_CONFIG_PATH")
@@ -94,11 +98,14 @@ Alternatively you can duplicate a resource already listed and then change the co
        }`
 
 
-## Singularity
+## Build a container using Singularity
 
-Container option Singularity is the preferred option on Linux Centos7. This is also supported on NOAAs HPC and cloud-mounted volumes. Singularity has a recipe file from which an image is built. A singularity image has an .sif extension and can be stored and shared like any other file.
+Atlantis cannot be run on Linux Centos7 and requires a container
 
-Below are the contents of the Singularity recipe file. This will need to be built. Note:the path to the source code under the %files section. You will need to have the source code (version 6681) residing in this location if you want to build the image yourself Save the contents in a file called Singularity.
+Singularity is the preferred container creation option on Linux Centos7. This is also supported on NOAAs HPC and cloud-mounted volumes. Singularity has a recipe file from which an image is built. A singularity image has an .sif extension and can be stored and shared like any other file.
+
+Below are the contents of the Singularity recipe file. This will need to be built. Note:the path to the source code under the %files section. You will need to have the source code (version 6681) residing in this location if you want to build the image yourself.
+Save the contents in a file called Singularity.
 Note the svn is a hidden folder
 
 `   Bootstrap: docker
@@ -110,8 +117,9 @@ Note the svn is a hidden folder
     %labels
       Author hmorzarialuna@gmail.com, modified from Andrew Beet
 
-    %environment
-      TZ=America/New_York
+     %environment
+      TZ=UTC
+      DEBIAN_FRONTEND=noninteractive
    
     %files
       /contrib/atlantisCode/trunk-6681/trunk-6681/trunk/atlantis /app/atlantis
@@ -132,21 +140,22 @@ Note the svn is a hidden folder
      cd /app/model
      ./amps_cal.sh`
 
-Build Singularity
+To build Singularity run
 
 `sudo singularity build atlantis6681.sif Singularity`
 
 ## To run a SLURM job
 
 Run in the directory where Atlantis files are stored
-sudo chmod -R 775 *
+`sudo chmod -R 775 *`
 
-Save this as job.sh
+Save this line of code as file job.sh
 
-`#!/bin/bash
+    `#!/bin/bash
     
-     sudo singularity run --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/$USER/atlantis_outputs:/app/model/output /contrib/atlantisCode/atlantis6681.sif 
-`
+     sudo singularity run --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/$USER/atlantis_outputs:/app/model/output 
+     /contrib/atlantisCode/atlantis6681.sif 
+     `
  
 singularity run vs exec is based on multiple runs
 
