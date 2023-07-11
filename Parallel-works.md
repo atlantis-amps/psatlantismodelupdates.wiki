@@ -1,5 +1,5 @@
-# Based on https://github.com/NOAA-EDAB/neus-atlantis/wiki/Cloud-setup
-## Create a snapshot
+###  Based on https://github.com/NOAA-EDAB/neus-atlantis/wiki/Cloud-setup
+### Create a snapshot
 
 * A snapshot results in a running container that is used to spin up your resource. By including code in the snapshot it saves you having to install software on the resource when it is up an running.
 
@@ -11,9 +11,9 @@
 
 * Name = give the snapshot a name
 
-Add following code in Build script field
+Add the following code in Build script field
 
-`       #install libraries
+       `#install libraries
         sudo yum -y install git;
         sudo yum -y install netcdf-devel;
         sudo dnf -y install nco;
