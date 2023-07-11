@@ -13,10 +13,10 @@
 
 Add the following code in Build script field
 
-       `#install libraries
-        sudo yum -y install git;
-        sudo yum -y install netcdf-devel;
-        sudo dnf -y install nco;
+`#install libraries
+sudo yum -y install git;
+sudo yum -y install netcdf-devel;
+sudo dnf -y install nco;`
 
         # repo is cloned on contrib
         # can not do this in snapshot since /contrib isn't available at this time in boot
