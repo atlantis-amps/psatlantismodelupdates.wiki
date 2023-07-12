@@ -111,37 +111,37 @@ Below are the contents of the Singularity recipe file. This will need to be buil
 Save the contents in a file called Singularity.
 Note the svn is a hidden folder
 
-   `Bootstrap: docker
-    From: ubuntu:18.04
+       Bootstrap: docker
+       From: ubuntu:18.04
 
-    %help
-      Atlantis v6681 model
+       %help
+       Atlantis v6681 model
 
-    %labels
-      Author hmorzarialuna@gmail.com, modified from Andrew Beet
+       %labels
+       Author hmorzarialuna@gmail.com, modified from Andrew Beet
 
-     %environment
-      TZ=UTC
-      DEBIAN_FRONTEND=noninteractive
+       %environment
+       TZ=UTC
+       DEBIAN_FRONTEND=noninteractive
    
-    %files
-      /contrib/atlantisCode/trunk-6681/trunk-6681/trunk/atlantis /app/atlantis
-      /contrib/atlantisCode/trunk-6681/trunk-6681/trunk/.svn /app/.svn
+       %files
+       /contrib/atlantisCode/trunk-6681/trunk-6681/trunk/atlantis /app/atlantis
+       /contrib/atlantisCode/trunk-6681/trunk-6681/trunk/.svn /app/.svn
 
-    %post
-      ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
-      apt-get update && apt-get install -yq build-essential autoconf libnetcdf-dev libxml2-dev libproj-dev subversion valgrind dos2unix nano r-base
-      cd /app/atlantis
-      aclocal && autoheader && autoconf && automake -a && ./configure --enable-rassesslink && make && make install
-      mkdir /app/model
+       %post
+       ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+       apt-get update && apt-get install -yq build-essential autoconf libnetcdf-dev libxml2-dev libproj-dev subversion valgrind dos2unix nano r-base
+       cd /app/atlantis
+       aclocal && autoheader && autoconf && automake -a && ./configure --enable-rassesslink && make && make install
+       mkdir /app/model
   
-    %runscript
-      cd /app/model 
-      ./amps_cal.sh
+       %runscript
+       cd /app/model 
+       ./amps_cal.sh
   
-    %startscript
-     cd /app/model
-     ./amps_cal.sh`
+       %startscript
+       cd /app/model
+       ./amps_cal.sh`
 
 To build the container from the Singularity file run
 
