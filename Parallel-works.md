@@ -105,7 +105,7 @@ Run in the directory where Atlantis files are stored, make sure to erase any old
 
 Atlantis cannot be run on Linux Centos7 and requires a container
 
-Singularity is the preferred container creation option on Linux Centos7. This is also supported on NOAAs HPC and cloud-mounted volumes. Singularity has a recipe file from which an image is built. A singularity image has an .sif extension and can be stored and shared like any other file.
+Singularity is the preferred container creation option on Linux Centos7. This is also supported on NOAAs HPC and cloud-mounted volumes. Singularity has a recipe file from which an image is built. A singularity image has an *.sif extension and can be stored and shared like any other file.
 
 Below are the contents of the Singularity recipe file. This will need to be built. Note:the path to the source code under the %files section. You will need to have the source code (version 6681) residing in this location if you want to build the image yourself.
 Save the contents in a file called Singularity.
@@ -151,11 +151,11 @@ To build the container from the Singularity file run
 
 1. Single job: Save this line of code as file job.sh
 
-    `#!/bin/bash
+       `#!/bin/bash
     
-     sudo singularity run --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/atlantis_outputs:/app/model/output 
-     /contrib/atlantisCode/atlantis6681.sif 
-     `
+       sudo singularity exec --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/atlantis_outputs:/app/model/output 
+       /contrib/atlantisCode/atlantis6681n.sif` 
+      
 3.  Run in the directory where job.sh is saved
 
 `sbatch -N 1 job.sh`
