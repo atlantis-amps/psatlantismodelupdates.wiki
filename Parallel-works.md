@@ -146,39 +146,35 @@ To build Singularity run
 
 ## To run a SLURM job
 
-Run in the directory where Atlantis files are stored
+1. Run in the directory where Atlantis files are stored
 `sudo chmod -R 775 *`
 
-Save this line of code as file job.sh
+2. Single job: Save this line of code as file job.sh
 
     `#!/bin/bash
     
-     sudo singularity run --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/$USER/atlantis_outputs:/app/model/output 
+     sudo singularity run --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/atlantis_outputs:/app/model/output 
      /contrib/atlantisCode/atlantis6681.sif 
      `
- 
-singularity run vs exec is based on multiple runs
-
-`#!/bin/bash
-    
-     sudo singularity exec --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/atlantis_outputs:/app/model/output /contrib/atlantisCode/atlantis6681.sif /app/model/amps_cal.sh
-`
-can also be for more users
-` sudo singularity exec --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/$USER/atlantis_outputs:/app/model/output /contrib/atlantisCode/atlantis6681.sif /app/model/amps_cal.sh`
+3.  Run in the directory where job.sh is saved
 
 `sbatch -N 1 job.sh`
 
+Singularity can also be run directly without Slurm
+
+     `sudo singularity exec --bind /contrib/atlantis_amps/amps-param6681:/app/model,/contrib/atlantis_outputs:/app/model/output /contrib/atlantisCode/atlantis6681.sif /app/model/amps_cal.sh`
+
 to check job is running
-`squeue
- sinfo`
+     `squeue
+      sinfo`
 
 the output will look like this
 
-`JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON) 
+      `JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON) 
                  2   compute   job.sh Hemnalin CF       6:34      1 hemnalinimorzarialuna-czatlantisnwfsc-00014-1-0001`
 
-` PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST 
-compute*     up   infinite      1   mix# hemnalinimorzarialuna-czatlantisnwfsc-00014-1-0001 
-compute*     up   infinite     99  idle~ hemnalinimorzarialuna-czatlantisnwfsc-00014-1-[0002-0100]`
+     ` PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST 
+     compute*     up   infinite      1   mix# hemnalinimorzarialuna-czatlantisnwfsc-00014-1-0001 
+     compute*     up   infinite     99  idle~ hemnalinimorzarialuna-czatlantisnwfsc-00014-1-[0002-0100]`
 
 After job is done a slurm.out run would be created which is equivalent to what you would see in the console when doing a run
