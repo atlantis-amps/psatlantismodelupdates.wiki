@@ -100,6 +100,9 @@ You will need to create the .Rprofile file and save it into your \contrib folder
 
 ## Build a container using Singularity
 
+Run in the directory where Atlantis files are stored, make sure to erase any old files
+`sudo chmod -R 775 *`
+
 Atlantis cannot be run on Linux Centos7 and requires a container
 
 Singularity is the preferred container creation option on Linux Centos7. This is also supported on NOAAs HPC and cloud-mounted volumes. Singularity has a recipe file from which an image is built. A singularity image has an .sif extension and can be stored and shared like any other file.
@@ -108,7 +111,7 @@ Below are the contents of the Singularity recipe file. This will need to be buil
 Save the contents in a file called Singularity.
 Note the svn is a hidden folder
 
-`   Bootstrap: docker
+   `Bootstrap: docker
     From: ubuntu:18.04
 
     %help
@@ -140,16 +143,13 @@ Note the svn is a hidden folder
      cd /app/model
      ./amps_cal.sh`
 
-To build Singularity run
+To build the container from the Singularity file run
 
-`sudo singularity build atlantis6681.sif Singularity`
+`sudo singularity build atlantis6681n.sif Singularity`
 
 ## To run a SLURM job
 
-1. Run in the directory where Atlantis files are stored
-`sudo chmod -R 775 *`
-
-2. Single job: Save this line of code as file job.sh
+1. Single job: Save this line of code as file job.sh
 
     `#!/bin/bash
     
