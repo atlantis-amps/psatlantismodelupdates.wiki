@@ -108,6 +108,7 @@ Atlantis cannot be run on Linux Centos7 and requires a container
 Singularity is the preferred container creation option on Linux Centos7. This is also supported on NOAAs HPC and cloud-mounted volumes. Singularity has a recipe file from which an image is built. A singularity image has an *.sif extension and can be stored and shared like any other file.
 
 Below are the contents of the Singularity recipe file. This will need to be built. Note:the path to the source code under the %files section. You will need to have the source code (version 6681) residing in this location if you want to build the image yourself.
+Includes Rstudio-server from https://github.com/nickjer/singularity-rstudio/blob/master/Singularity
 Save the contents in a file called Singularity.
 Note the svn is a hidden folder
 
@@ -120,14 +121,29 @@ Note the svn is a hidden folder
        %labels
        Author hmorzarialuna@gmail.com, modified from Andrew Beet
 
+       %apprun rserver
+       exec rserver "${@}"
+
+       %runscript
+       exec rserver "${@}"
+
        %environment
        TZ=UTC
        DEBIAN_FRONTEND=noninteractive
+       export PATH=/usr/lib/rstudio-server/bin:${PATH}
    
        %files
        /contrib/atlantisCode/trunk-6681/trunk-6681/trunk/atlantis /app/atlantis
        /contrib/atlantisCode/trunk-6681/trunk-6681/trunk/.svn /app/.svn
 
+       %setup
+       install -Dv \
+       rstudio_auth.sh \
+       ${SINGULARITY_ROOTFS}/usr/lib/rstudio-server/bin/rstudio_auth
+       install -Dv \
+       ldap_auth.py \
+       ${SINGULARITY_ROOTFS}/usr/lib/rstudio-server/bin/ldap_auth
+       
        %post
        ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
        apt-get update && apt-get install -yq build-essential autoconf libnetcdf-dev libxml2-dev libproj-dev subversion valgrind dos2unix nano r-base
@@ -135,6 +151,22 @@ Note the svn is a hidden folder
        aclocal && autoheader && autoconf && automake -a && ./configure --enable-rassesslink && make && make install
        mkdir /app/model
   
+       # Software versions
+       export RSTUDIO_VERSION=1.2.5033
+
+       # Install RStudio Server
+       apt-get update
+       apt-get install -y --no-install-recommends \
+         ca-certificates \
+         wget \
+         gdebi-core
+      wget \
+        --no-verbose \
+        -O rstudio-server.deb \
+        "https://download2.rstudio.org/server/trusty/amd64/rstudio-server-${RSTUDIO_VERSION}-amd64.deb"
+      gdebi -n rstudio-server.deb
+      rm -f rstudio-server.deb
+
        %runscript
        cd /app/model 
        ./amps_cal.sh
